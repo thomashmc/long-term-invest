@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Strategy A — Trend Filter Action Plan</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f8f7f4; color: #1a1a18; padding: 2rem 1rem; }
+  .container { max-width: 780px; margin: 0 auto; }
+  h1 { font-size: 22px; font-weight: 500; margin-bottom: 4px; }
+  .subtitle { font-size: 13px; color: #73726c; margin-bottom: 2rem; }
+  .sect { font-size: 11px; font-weight: 500; color: #73726c; letter-spacing: .04em; text-transform: uppercase; margin: 1.5rem 0 8px; }
+  .phase { border: 0.5px solid #d3d1c7; border-radius: 12px; padding: 1rem; margin-bottom: 10px; background: #fff; }
+  .ph { display: flex; align-items: flex-start; gap: 12px; }
+  .pnum { width: 28px; height: 28px; border-radius: 50%; background: #e6f1fb; color: #0c447c; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; flex-shrink: 0; margin-top: 1px; }
+  .ptitle { font-size: 14px; font-weight: 500; margin-bottom: 2px; }
+  .psub { font-size: 12px; color: #73726c; margin-bottom: 8px; }
+  .psteps { list-style: none; padding: 0; }
+  .psteps li { font-size: 12px; color: #5f5e5a; padding: 3px 0 3px 14px; position: relative; line-height: 1.55; }
+  .psteps li::before { content: "→"; position: absolute; left: 0; color: #b4b2a9; }
+  .psteps b { color: #1a1a18; font-weight: 500; }
+  .rule-card { border: 2px solid #ba7517; border-radius: 12px; padding: 1rem; margin-bottom: 1.25rem; background: #faeeda; }
+  .rc-title { font-size: 14px; font-weight: 500; color: #633806; margin-bottom: 8px; }
+  .rc-row { display: flex; gap: 10px; margin-bottom: 6px; align-items: flex-start; }
+  .rc-label { font-size: 11px; font-weight: 500; color: #854f0b; width: 90px; flex-shrink: 0; padding-top: 2px; }
+  .rc-val { font-size: 12px; color: #633806; line-height: 1.55; }
+  .decision-engine { border: 0.5px solid #d3d1c7; border-radius: 12px; padding: 1rem; margin-bottom: 1.25rem; background: #fff; }
+  .de-title { font-size: 13px; font-weight: 500; margin-bottom: 12px; }
+  .de-q { font-size: 13px; font-weight: 500; margin-bottom: 10px; }
+  .de-btns { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  .de-btn { padding: 7px 20px; border-radius: 8px; font-size: 13px; cursor: pointer; border: 0.5px solid #d3d1c7; background: transparent; color: #1a1a18; font-family: inherit; }
+  .de-btn:hover { background: #f1efe8; }
+  .de-btn.yes { border-color: #f09595; color: #a32d2d; }
+  .de-btn.no { border-color: #97c459; color: #27500a; }
+  .de-result { border-radius: 8px; padding: 10px 14px; font-size: 12px; line-height: 1.65; display: none; }
+  .de-result.show { display: block; }
+  .de-result.danger { background: #fcebeb; color: #791f1f; }
+  .de-result.success { background: #eaf3de; color: #173404; }
+  .de-result.warn { background: #faeeda; color: #412402; }
+  .de-result b { font-weight: 500; }
+  .de-back { font-size: 11px; color: #73726c; cursor: pointer; margin-top: 8px; text-decoration: underline; display: none; }
+  .de-back.show { display: block; }
+  .alloc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-bottom: 10px; }
+  .alloc-card { background: #f1efe8; border-radius: 8px; padding: .75rem; }
+  .ac-ticker { font-size: 16px; font-weight: 500; }
+  .ac-name { font-size: 10px; color: #73726c; margin-bottom: 6px; }
+  .ac-pct { font-size: 13px; font-weight: 500; }
+  .ac-amt { font-size: 10px; color: #73726c; }
+  .ac-bar { height: 3px; border-radius: 2px; margin-top: 6px; }
+  .checklist { margin-bottom: 1.25rem; }
+  .cl-item { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-bottom: 0.5px solid #d3d1c7; }
+  .cl-item:last-child { border-bottom: none; }
+  .cl-check { width: 18px; height: 18px; border: 0.5px solid #b4b2a9; border-radius: 4px; flex-shrink: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; margin-top: 1px; user-select: none; }
+  .cl-check.done { background: #eaf3de; border-color: #97c459; }
+  .cl-check.done::after { content: "✓"; font-size: 11px; color: #27500a; }
+  .cl-text { font-size: 12px; color: #5f5e5a; line-height: 1.55; }
+  .cl-text b { color: #1a1a18; font-weight: 500; }
+  .cl-text.done { text-decoration: line-through; opacity: 0.5; }
+  .progress-bar { height: 4px; background: #e8e6de; border-radius: 2px; margin-bottom: 6px; }
+  .progress-fill { height: 4px; border-radius: 2px; background: #1D9E75; transition: width 0.3s; }
+  .progress-label { font-size: 11px; color: #73726c; margin-bottom: 12px; }
+  .warn-box { background: #fcebeb; border: 0.5px solid #f09595; border-radius: 8px; padding: 10px 14px; font-size: 12px; color: #791f1f; line-height: 1.65; margin-bottom: 1.25rem; }
+  .warn-box b { font-weight: 500; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1.25rem; }
+  .tax-note { border: 0.5px solid #d3d1c7; border-radius: 12px; padding: 1rem; font-size: 12px; color: #5f5e5a; line-height: 1.7; background: #fff; }
+  .tax-note b { color: #1a1a18; font-weight: 500; }
+  @media (max-width: 500px) { .two-col { grid-template-columns: 1fr; } .alloc-grid { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Strategy A — Trend filter action plan</h1>
+  <p class="subtitle">Max tech blend ($450K) — 200-day moving average rule · Not financial advice</p>
+
+  <div class="sect">Phase 1 — setup (one time, week 1)</div>
+
+  <div class="phase">
+    <div class="ph">
+      <div class="pnum">1</div>
+      <div style="flex:1">
+        <div class="ptitle">Open the right brokerage account</div>
+        <div class="psub">Must support ETF trading + money market / T-bill parking</div>
+        <ul class="psteps">
+          <li>Use <b>Fidelity, Schwab, or TD Ameritrade</b> — all support free ETF trades and built-in money market funds (SPAXX, SWVXX) that earn ~4–5% when you park cash</li>
+          <li>If using a <b>taxable account</b>: selling to cash triggers capital gains tax. Prefer running this strategy in a <b>Roth IRA or 401k</b> where there's no tax on rebalancing</li>
+          <li>Set up <b>automatic dividend reinvestment (DRIP)</b> for all holdings</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="phase">
+    <div class="ph">
+      <div class="pnum">2</div>
+      <div style="flex:1">
+        <div class="ptitle">Buy the initial portfolio</div>
+        <div class="psub">Max tech blend — $450,000 allocation</div>
+        <div class="alloc-grid" id="allocGrid"></div>
+        <ul class="psteps">
+          <li>Buy all four positions in a <b>single session</b> — don't spread over weeks</li>
+          <li>Use <b>limit orders</b>, not market orders — set limit 0.1–0.2% above ask to ensure fill</li>
+          <li>For NVDA: note it's a <b>single stock</b>, not an ETF — more volatile, earnings risk every quarter</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="phase">
+    <div class="ph">
+      <div class="pnum">3</div>
+      <div style="flex:1">
+        <div class="ptitle">Set your 200MA watchlist</div>
+        <div class="psub">Takes 5 minutes to set up, saves you in a crisis</div>
+        <ul class="psteps">
+          <li>Go to <b>finance.yahoo.com → search QQQ → Chart → add 200-day MA indicator</b></li>
+          <li>Bookmark the page or add QQQ to your watchlist with 200MA visible</li>
+          <li>Alternative: <b>TradingView.com</b> (free) — create alert when QQQ closes below 200MA for 2 consecutive days</li>
+          <li>Set a <b>calendar reminder</b>: every last Friday of the month — "Check QQQ 200MA"</li>
+          <li>QQQ 200MA as of March 2026 ≈ <b>$490–500</b>. QQQ ~$593 — well above. No action needed now.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="sect">Phase 2 — the one rule (monthly)</div>
+
+  <div class="rule-card">
+    <div class="rc-title">The one rule — memorize this</div>
+    <div class="rc-row"><span class="rc-label">Check:</span><span class="rc-val">Is QQQ trading <b>below its 200-day moving average</b> for 2+ consecutive weeks?</span></div>
+    <div class="rc-row"><span class="rc-label">If YES:</span><span class="rc-val"><b>Sell 50% of all holdings</b> — move proceeds to money market (SPAXX/SWVXX) or BIL/SGOV. Do this within 3 trading days.</span></div>
+    <div class="rc-row"><span class="rc-label">If NO:</span><span class="rc-val"><b>Do nothing.</b> Close the tab. Go live your life.</span></div>
+    <div class="rc-row"><span class="rc-label">Re-entry:</span><span class="rc-val">When QQQ closes <b>above</b> the 200MA for 2+ consecutive weeks — buy back all positions proportionally.</span></div>
+    <div class="rc-row"><span class="rc-label">Frequency:</span><span class="rc-val">Check once per month — not daily, not weekly. Daily checking leads to emotional decisions.</span></div>
+    <div class="rc-row"><span class="rc-label">Timing:</span><span class="rc-val"><b>Always use the closing price (4:00 PM ET), never intraday.</b> The 200MA is calculated from daily closes — an intraday dip below means nothing and often reverses. Only a confirmed Friday <em>closing</em> price below the 200MA starts your 2-week count.</span></div>
+    <div class="rc-row"><span class="rc-label">Current status:</span><span class="rc-val">As of March 2026, QQQ (~$607) is approximately <b>3% above its 200MA (~$589)</b>. No action needed.</span></div>
+    <div class="rc-row"><span class="rc-label">TradingView tip:</span><span class="rc-val">Set a free alert at TradingView.com — "QQQ daily close below 200MA" — so it emails or texts you automatically. You only need to act when the notification arrives, not actively watch every day.</span></div>
+  </div>
+
+  <div class="sect">Monthly decision engine — last Friday of every month</div>
+
+  <div class="decision-engine">
+    <div class="de-title">Monthly 200MA check</div>
+    <div id="deStep1">
+      <div class="de-q">Is QQQ currently trading below its 200-day moving average?</div>
+      <div class="de-btns">
+        <button class="de-btn yes" onclick="deStep1(true)">Yes, below 200MA</button>
+        <button class="de-btn no" onclick="deStep1(false)">No, above 200MA</button>
+      </div>
+    </div>
+    <div id="deStep2" style="display:none">
+      <div class="de-q">Has QQQ been below the 200MA for 2+ consecutive weeks?</div>
+      <div class="de-btns">
+        <button class="de-btn yes" onclick="deStep2(true)">Yes, 2+ weeks below</button>
+        <button class="de-btn no" onclick="deStep2(false)">No, just crossed recently</button>
+      </div>
+    </div>
+    <div id="deStep3" style="display:none">
+      <div class="de-q">Are you currently 50% in cash (hedge active)?</div>
+      <div class="de-btns">
+        <button class="de-btn yes" onclick="deStep3(true)">Yes, already hedged</button>
+        <button class="de-btn no" onclick="deStep3(false)">No, fully invested</button>
+      </div>
+    </div>
+    <div class="de-result" id="deResult"></div>
+    <div class="de-back" id="deBack" onclick="deReset()">Start over</div>
+  </div>
+
+  <div class="sect">Phase 3 — annual rebalance (January, once per year)</div>
+
+  <div class="checklist" id="checklist"></div>
+
+  <div class="sect">Rules to never break</div>
+
+  <div class="warn-box">
+    <b>Do not check your portfolio daily.</b> Daily checking during a drawdown is the #1 reason investors abandon good strategies. Set your monthly reminder and ignore all other market news.
+  </div>
+
+  <div class="two-col">
+    <div class="phase" style="margin-bottom:0">
+      <div style="font-size:12px;font-weight:500;margin-bottom:8px">Never do these</div>
+      <ul class="psteps">
+        <li>Check 200MA more than once per month</li>
+        <li>Sell more than 50% when triggered</li>
+        <li>Re-enter before 200MA recovery signal</li>
+        <li>Add leverage at any point</li>
+        <li>Change the rule during a crash</li>
+        <li>Panic sell the remaining 50%</li>
+      </ul>
+    </div>
+    <div class="phase" style="margin-bottom:0">
+      <div style="font-size:12px;font-weight:500;margin-bottom:8px">Always do these</div>
+      <ul class="psteps">
+        <li>Set calendar reminder — last Friday monthly</li>
+        <li>Park cash in money market — earn 4–5%</li>
+        <li>Rebalance to target weights in January</li>
+        <li>Reinvest all dividends automatically</li>
+        <li>Reduce tech exposure gradually after age 52</li>
+        <li>Keep 6–12 months expenses outside this portfolio</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="tax-note">
+    <b>Tax note (important):</b> If this portfolio is in a taxable account, the 50% sell-to-cash move will trigger capital gains taxes on your profits. To minimize this: (1) prioritize running this strategy in a Roth IRA or 401k where there's no tax on rebalancing, (2) in taxable accounts, sell positions with the lowest gains first (tax-loss harvest where possible), (3) consider whether the tax cost is worth the protection — in most cases with $450K+, it still is. Consult a tax advisor for your specific situation.
+  </div>
+</div>
+
+<script>
+const allocs = [
+  {ticker:'VGT', name:'Vanguard Tech ETF', pct:40, color:'#185FA5'},
+  {ticker:'SMH', name:'VanEck Semis ETF', pct:30, color:'#534AB7'},
+  {ticker:'QQQ', name:'Nasdaq-100 ETF', pct:20, color:'#2878C0'},
+  {ticker:'NVDA', name:'NVIDIA Corp', pct:10, color:'#D85A30'},
+];
+const total = 450000;
+const ag = document.getElementById('allocGrid');
+allocs.forEach(a => {
+  ag.innerHTML += `<div class="alloc-card">
+    <div class="ac-ticker">${a.ticker}</div>
+    <div class="ac-name">${a.name}</div>
+    <div class="ac-pct" style="color:${a.color}">${a.pct}%</div>
+    <div class="ac-amt">$${Math.round(total*a.pct/100).toLocaleString()}</div>
+    <div class="ac-bar" style="width:${a.pct*2}px;background:${a.color};"></div>
+  </div>`;
+});
+
+const checks = [
+  {text:'<b>Review each holding\'s current price vs initial purchase.</b> No action needed unless allocation has drifted more than 5% from target.', done:false},
+  {text:'<b>Rebalance to target weights</b> (VGT 40% / SMH 30% / QQQ 20% / NVDA 10%) by trimming over-weight positions and adding to under-weight ones.', done:false},
+  {text:'<b>Check if NVDA remains a strong hold.</b> Review last 2 earnings reports. If revenue growth is slowing materially, consider trimming NVDA to 5% and adding to QQQ.', done:false},
+  {text:'<b>Confirm your emergency fund.</b> Ensure 6–12 months of living expenses remain in a separate high-yield savings account untouched.', done:false},
+  {text:'<b>Age check:</b> If you are now 47+, begin shifting 5% per year from SMH/NVDA into VOO. One shift per year — do not rush this.', done:false},
+  {text:'<b>Record your annual return</b> in a simple spreadsheet and compare to the S&P 500 benchmark. Over any 3-year period your portfolio should outperform meaningfully.', done:false},
+];
+
+const cl = document.getElementById('checklist');
+function renderChecklist() {
+  const done = checks.filter(c => c.done).length;
+  cl.innerHTML = `
+    <div class="progress-bar"><div class="progress-fill" style="width:${Math.round(done/checks.length*100)}%"></div></div>
+    <div class="progress-label">${done} of ${checks.length} annual tasks completed</div>
+    ${checks.map((c,i) => `
+      <div class="cl-item">
+        <div class="cl-check ${c.done?'done':''}" onclick="toggleCheck(${i})"></div>
+        <div class="cl-text ${c.done?'done':''}">${c.text}</div>
+      </div>`).join('')}`;
+}
+function toggleCheck(i) { checks[i].done = !checks[i].done; renderChecklist(); }
+renderChecklist();
+
+function deStep1(yes) {
+  document.getElementById('deStep1').style.display = 'none';
+  if (yes) document.getElementById('deStep2').style.display = 'block';
+  else showResult('success', '<b>All clear — no action needed.</b> QQQ is above its 200-day moving average. Stay fully invested. Close this tab and enjoy your day. Check again next month.');
+}
+function deStep2(yes) {
+  document.getElementById('deStep2').style.display = 'none';
+  if (yes) document.getElementById('deStep3').style.display = 'block';
+  else showResult('warn', '<b>Monitor closely — do not act yet.</b> QQQ just crossed below the 200MA but has not confirmed for 2 weeks. Watch next week. If still below, the signal is confirmed. No selling today.');
+}
+function deStep3(yes) {
+  document.getElementById('deStep3').style.display = 'none';
+  if (yes) showResult('success', '<b>Already protected — hold your position.</b> You\'re 50% in cash. Do not sell more. Wait for QQQ to recover above 200MA for 2 consecutive weeks before buying back in. Keep earning 4–5% on cash in money market.');
+  else showResult('danger', '<b>Action required — execute the hedge.</b> Sell exactly 50% of each holding (VGT, SMH, QQQ, NVDA) proportionally. Move proceeds immediately to your money market fund (SPAXX, SWVXX) or BIL/SGOV. Do this within 3 trading days. Do not wait for a "better price" — the signal has confirmed.');
+}
+function showResult(type, msg) {
+  const r = document.getElementById('deResult');
+  const b = document.getElementById('deBack');
+  r.className = 'de-result show ' + type;
+  r.innerHTML = msg;
+  b.className = 'de-back show';
+}
+function deReset() {
+  ['deStep1','deStep2','deStep3'].forEach(id => {
+    document.getElementById(id).style.display = id === 'deStep1' ? 'block' : 'none';
+  });
+  document.getElementById('deResult').className = 'de-result';
+  document.getElementById('deBack').className = 'de-back';
+}
+</script>
+</body>
+</html>
